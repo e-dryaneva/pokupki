@@ -145,6 +145,9 @@ entries.splice(entries.findIndex(e=>e.id==='7-0')+1,0,{id:'7-garlic',r:7,n:'Че
 groups.push('Прочее')
 recipes.push('Без рецепта')
 const free=recipes.length-1
+const drinks=groups.push('Напитки')-1
+goods['Сок']=goods['Coca-Cola']=drinks
+dish('Напитки','Сок:3 уп.:по 2 л|Coca-Cola:3 бут.:по 1,5 л')
 let editing=false, target=[]
 state.changes??={}
 state.extra??=[]
@@ -156,7 +159,7 @@ for(const e of entries)Object.assign(e,state.changes[e.id])
 entries.push(...state.extra)
 Object.assign(goods,state.categories)
 const opts=(arr,v)=>arr.map((x,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+x+'</option>').join('')
-const units=['шт.','г','кг','мл','л','зубч.','ч.л.','ст.л.','пучка','банка','банки','кочан','буханка','веточки','уп.','по вкусу']
+const units=['шт.','г','кг','мл','л','зубч.','ч.л.','ст.л.','пучка','банка','банки','кочан','буханка','веточки','уп.','бут.','по вкусу']
 function editor(a){
  target=a
  clearToast()
