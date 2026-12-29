@@ -33,6 +33,17 @@ button:hover{background:#dededc}.tools{margin:12px 0}.search{background:#fff;bor
 .usage small{display:block;color:#686865;font-size:13px;margin-top:4px}
 .usage b{font-weight:500;flex-shrink:0;max-width:38%;text-align:right}
 @media(max-width:600px){.item{margin:0 2px}.usage{margin-left:36px;margin-right:0}.usage ul{margin-left:-32px}.where{min-height:38px}}
+.editing{margin:-7px 0 7px;gap:0}.editing button{font-size:15px;letter-spacing:-.025em;font-weight:550;padding:0 6px;min-height:44px}
+#edit[aria-pressed=true],#commit{background:#1c1c1b;color:white;border-radius:14px;padding:0 16px}
+#editor{max-height:88dvh;max-width:470px;padding:18px}
+#editor label{display:block;color:#575756;font-size:14px;margin-top:12px;min-width:0;flex:1}
+#editor input,#editor select{display:block;width:100%;margin-top:5px;border:none;background:#f4f4f3;color:#202020;border-radius:12px;padding:0 12px;height:46px;font:400 16px -apple-system,Arial,sans-serif}
+#editor input:focus{outline:2px solid #444}
+fieldset{border:0;border-top:1px solid #e6e6e5;padding:0;margin:18px 0;min-width:0}
+#problem{color:#b63020}#commit{width:100%;min-height:50px;margin-top:12px}
+.check[data-edit] .box{border:none;background:#f2f2f1;color:#333}
+.check[data-edit] .name{text-decoration:none;color:#222}
+@media(max-width:355px){.editing button{font-size:13px;padding:0 2px}}
 </style>
 <main><header>
 
@@ -65,22 +76,29 @@ button:hover{background:#dededc}.tools{margin:12px 0}.search{background:#fff;bor
 <div class="bar"><nav><button id="all">Общий список</button><button id="by">По рецептам</button></nav>
 <div class="flex tools"><label class="flex search"><input id="query" type="search" placeholder="Поиск" aria-label="Поиск продуктов и блюд"></label><button id="hide"><i></i>Скрыть купленное</button></div>
 </div><div id="warn" hidden>Браузер не разрешает сохранять отметки. Они останутся до перезагрузки.</div>
+<div class="editing flex between"><button id="add">＋ Добавить продукт</button><button id="edit" aria-pressed="false">Редактировать</button></div>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm">
+<div class="flex between"><h2 id="editTitle"></h2><button id="cancel" type="button">Отмена</button></div>
+<label>Название<input id="product" required maxlength="80" placeholder="Например, мандарины" list="suggestions"></label><datalist id="suggestions"></datalist>
+<label>Отдел<select id="category"></select></label>
+<div id="portions"></div><div id="problem" role="alert"></div><button id="commit">Сохранить</button>
+</form></dialog>
 <div id="list"></div><footer><button id="removed"></button></footer>
 <div id="toast" class="flex" hidden role="status"><span id="msg"></span><button id="undo">Отменить</button></div>
 <dialog id="bin"><div class="flex between"><h2>Удалённые продукты</h2><button id="closeBin">Закрыть</button></div><div id="deleted"></div></dialog></main>
 <script>
 const groups=['Овощи, фрукты и зелень','Мясо и рыба','Молочные продукты и яйца','Хлеб и выпечка','Консервы и готовые закуски','Соусы, масло и специи','Для подачи']
-const goods={}
+const goods=Object.create(null)
 ;[
-'Картофель|Морковь|Свежие огурцы|Помидоры|Помидоры черри|Болгарский перец|Шампиньоны|Шампиньоны крупные|Салат айсберг|Листья салата|Репчатый лук|Красный лук|Чеснок|Зелёный лук|Укроп|Базилик|Тимьян|Лимон|Мандарин',
+'Картофель|Морковь|Свежие огурцы|Помидоры|Помидоры черри|Болгарский перец|Шампиньоны крупные|Салат айсберг|Листья салата|Репчатый лук|Красный лук|Чеснок|Зелёный лук|Укроп|Базилик|Тимьян|Лимон|Мандарин',
 'Куриное филе|Докторская колбаса|Ветчина|Слабосолёная форель или сёмга|Котлеты из ВкусВилла',
 'Куриные яйца|Сливочное масло 82,5%|Молоко|Твёрдый сыр|Пармезан|Фета|Творожный сыр|Сметана',
 'Багет|Бородинский хлеб|Белый хлеб|Чиабатта|Крекеры',
-'Маринованные огурцы|Зелёный горошек|Маслины без косточек|Шпроты|Вяленые томаты|Баклажаны из ВкусВилла',
+'Маринованные шампиньоны|Маринованные огурцы|Зелёный горошек|Маслины без косточек|Шпроты|Вяленые томаты|Баклажаны из ВкусВилла',
 'Майонез|Горчица|Зернистая горчица|Оливковое масло|Подсолнечное масло|Соль|Чёрный перец|Орегано|Уксус 9%|Сахар|Мёд|Паприка|Копчёная паприка',
 'Форма для льда|Кондитерский мешок'
 ].forEach((line,g)=>line.split('|').forEach(n=>goods[n]=g))
-const recipes=[], entries=[]
+const recipes=[];let entries=[]
 function dish(title,data){
  const r=recipes.push(title)-1
  data.split('|').forEach((v,i)=>{
@@ -92,14 +110,14 @@ function dish(title,data){
 }
 dish('Оливье','Куриное филе:200 г|Докторская колбаса:200 г|Картофель:450 г:около 3 шт.|Морковь:2 шт.|Куриные яйца:4 шт.|Маринованные огурцы:3 шт.|Свежие огурцы:150 г:1 шт.|Зелёный горошек:1 банка|Майонез:150 г|Зелёный лук:0.5 пучка|Соль|Чёрный перец')
 dish('Цезарь с курицей','Куриное филе:400 г|Салат айсберг:1 кочан|Помидоры черри:250 г|Пармезан:70 г|Куриные яйца:3 шт.|Белый хлеб:150 г:для сухариков|Чеснок:2 зубч.|Оливковое масло:30 мл|Майонез:100 г:для соуса|Горчица:1.5 ч.л.:для соуса|Лимон:0.5 шт.:1 ст. л. сока для соуса|Чеснок:1 зубч.:для соуса|Пармезан:30 г:для соуса|Чёрный перец::для соуса')
-dish('Гнездо глухаря','Куриное филе:350 г:около 250 г после варки|Ветчина:200 г|Шампиньоны:200 г|Картофель:400 г|Куриные яйца:4 шт.|Твёрдый сыр:100 г|Репчатый лук:1 шт.|Чеснок:2 зубч.|Подсолнечное масло::для жарки|Майонез:120 г|Листья салата::несколько листьев|Укроп:0.5 пучка|Соль|Чёрный перец')
+dish('Гнездо глухаря','Куриное филе:350 г:около 250 г после варки|Ветчина:200 г|Маринованные шампиньоны:200 г|Картофель:400 г|Куриные яйца:4 шт.|Твёрдый сыр:100 г|Репчатый лук:1 шт.|Чеснок:2 зубч.|Подсолнечное масло::для жарки|Майонез:120 г|Листья салата::для сервировки|Укроп:0.5 пучка|Соль|Чёрный перец')
 dish('Греческий салат','Помидоры:400 г|Свежие огурцы:300 г|Болгарский перец:1 шт.|Красный лук:0.5 шт.|Фета:200 г|Маслины без косточек:1 банка|Оливковое масло:45 мл|Лимон:0.5 шт.|Орегано|Соль|Чёрный перец')
 dish('Картофельное пюре','Картофель:1500 г|Сливочное масло 82,5%:100 г|Молоко:250 мл|Соль')
 dish('Котлеты','Котлеты из ВкусВилла:1100 г:10–12 шт.')
 dish('Бутерброды с красной рыбой','Слабосолёная форель или сёмга:250 г|Творожный сыр:200 г|Багет:1 шт.|Свежие огурцы:150 г:1 шт.|Укроп:0.5 пучка|Лимон:0.5 шт.')
 dish('Фаршированные шампиньоны','Шампиньоны крупные:14 шт.|Репчатый лук:0.25 шт.:примерно 35 г|Твёрдый сыр:110 г|Сметана:65 г|Подсолнечное масло:55 мл|Соль|Чёрный перец')
 dish('Бутерброды со шпротами','Шпроты:2 банки:по 160 г|Бородинский хлеб:1 буханка|Куриные яйца:3 шт.|Майонез:60 г|Чеснок:2 зубч.|Укроп:0.25 пучка:несколько веточек|Красный лук:1 шт.:для маринования|Уксус 9%:2 ст.л.|Сахар:1 ч.л.|Соль:0.5 ч.л.:для маринада')
-const base='Сливочное масло 82,5%:50 г|'
+const base='Сливочное масло 82,5%:60 г|'
 dish('Томатное масло',base+'Вяленые томаты:15 г|Паприка:0.5 ч.л.|Соль::щепотка')
 dish('Масло с базиликом и лимоном',base+'Базилик:10 г|Лимон:0.5 шт.:½ ч. л. цедры|Соль::щепотка')
 dish('Мандариновое масло',base+'Мандарин:1 шт.:1 ч. л. цедры|Мёд:1 ч.л.|Тимьян:2 веточки')
@@ -110,7 +128,7 @@ dish('Баклажаны','Баклажаны из ВкусВилла:400 г')
 
 </script><script>
 const $=id=>document.getElementById(id)
-const paths={trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',down:'M6 9l6 6 6-6',tick:'M4 12l5 5L20 6',minus:'M5 12h14',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'}
+const paths={pen:'M4 16L16 4l4 4L8 20l-5 1zM14 6l4 4',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',down:'M6 9l6 6 6-6',tick:'M4 12l5 5L20 6',minus:'M5 12h14',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 $('all').insertAdjacentHTML('afterbegin',icon('list'))
 $('by').insertAdjacentHTML('afterbegin',icon('book'))
@@ -120,10 +138,99 @@ const key='seven-table-v1'
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{$('warn').hidden=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warn').hidden=false}render()}
 const active=e=>!state.gone[e.id],done=e=>!!state.done[e.id],norm=s=>s.toLowerCase().replaceAll('ё','е')
+// Stable IDs keep previous purchases and deletions attached to the same ingredients.
+const retired=new Set(['4-3','6-3','6-4','6-5','7-1','7-5','8-2','8-3','8-6','8-7','8-8','8-9','9-3','10-3'])
+entries=entries.filter(e=>!retired.has(e.id))
+entries.splice(entries.findIndex(e=>e.id==='7-0')+1,0,{id:'7-garlic',r:7,n:'Чеснок',q:2,u:'зубч.',note:''})
+groups.push('Прочее')
+recipes.push('Без рецепта')
+const free=recipes.length-1
+let editing=false, target=[]
+state.changes??={}
+state.extra??=[]
+state.categories=Object.assign(Object.create(null),state.categories)
+const clean=s=>s.trim().replace(/\s+/g,' ')
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function plain(s){const tmp=document.createElement('textarea');tmp.innerHTML=s;return tmp.value}
+for(const e of entries)Object.assign(e,state.changes[e.id])
+entries.push(...state.extra)
+Object.assign(goods,state.categories)
+const opts=(arr,v)=>arr.map((x,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+x+'</option>').join('')
+const units=['шт.','г','кг','мл','л','зубч.','ч.л.','ст.л.','пучка','банка','банки','кочан','буханка','веточки','уп.','по вкусу']
+function editor(a){
+ target=a
+ clearToast()
+ $('editTitle').textContent=a.length?'Изменить продукт':'Добавить продукт'
+ $('product').value=a.length?plain(a[0].n):''
+ $('category').innerHTML=opts(groups,a.length?goods[a[0].n]:groups.length-1)
+ $('suggestions').innerHTML=Object.keys(goods).filter(n=>entries.some(e=>e.n===n)).map(n=>'<option value="'+n+'"></option>').join('')
+ $('portions').innerHTML=(a.length?a:[{r:free,q:1,u:'шт.',note:''}]).map(e=>
+ '<fieldset><label>Рецепт<select class="recipe">'+opts(recipes,e.r)+'</select></label><div class="flex"><label>Количество<input inputmode="decimal" class="number" placeholder="Без количества" value="'+(e.q||'')+'"></label><label>Единица<select class="unit">'+opts(units,units.indexOf(e.u||'по вкусу'))+'</select></label></div><label>Примечание<input maxlength="120" placeholder="Необязательно" class="note" value="'+esc(plain(e.note))+'"></label></fieldset>').join('')
+ for(const f of $('portions').querySelectorAll('fieldset')){const num=f.querySelector('.number'),unit=f.querySelector('.unit');unit.onchange=()=>{num.disabled=units[unit.value]==='по вкусу';if(!num.disabled&&!num.value)num.value=1};unit.onchange()}
+ $('problem').textContent=''
+ $('editor').showModal()
+ $('editor').scrollTop=0
+}
+function matchName(){
+ const n=esc(clean($('product').value))
+ return Object.keys(goods).find(k=>norm(k)===norm(n))||n
+}
+$('product').oninput=()=>{
+ const n=matchName()
+ if(Object.hasOwn(goods,n))$('category').value=goods[n]
+}
+$('editForm').onsubmit=ev=>{
+ ev.preventDefault()
+ const n=matchName(),g=+$('category').value
+ const fail=s=>{$('problem').textContent=s;$('problem').scrollIntoView({block:'nearest'})}
+ if(!n)return fail('Введи название продукта')
+ const data=[]
+ for(const f of $('portions').querySelectorAll('fieldset')){
+  const get=c=>f.querySelector('.'+c).value
+  let raw=get('number').trim().replace(',','.'),q=Number(raw),u=units[+get('unit')],r=+get('recipe')
+  if(u==='по вкусу'){q=0;u=''}
+  else if(!/^\d*\.?\d+$/.test(raw)||q<=0||q>1000000)return fail('Введи количество больше нуля или выбери «по вкусу»')
+  if(u==='кг'||u==='л'){q*=1000;u=u==='кг'?'г':'мл'}
+  data.push({n,r,q,u,note:esc(clean(get('note')))})
+ }
+ goods[n]=state.categories[n]=g
+ data.forEach((v,i)=>{
+  let e=target[i]
+  if(e){
+   if(e.n!==n||e.q<v.q||e.u!==v.u)delete state.done[e.id]
+   Object.assign(e,v)
+   if(!e.id.startsWith('custom-'))state.changes[e.id]=v
+  }else{
+   e={...v,id:'custom-'+crypto.randomUUID()}
+   entries.push(e);state.extra.push(e)
+  }
+  fold['1_'+v.r]=false
+ })
+ fold['0_'+g]=false
+ $('editor').close()
+ $('query').value=''
+ save()
+ const idx=rows.findIndex(a=>a.some(e=>e.n===n&&e.r===data[0].r))
+ if(idx>=0)document.querySelector('[data-mark="'+idx+'"]')?.scrollIntoView({block:'center'})
+}
+$('cancel').onclick=()=>$('editor').close()
+$('add').onclick=()=>editor([])
+$('edit').onclick=()=>{
+ editing=!editing
+ $('edit').textContent=editing?'Готово':'Редактировать'
+ $('edit').setAttribute('aria-pressed',editing)
+ render()
+}
+
 function amount(a,total){
+ const unique=[...new Set(a.filter(e=>e.q).map(e=>e.u))]
+ if(unique.length>1)return unique.map(u=>amount(a.filter(e=>e.u===u),total)).join(' + ')
+ if(total&&a[0].n==='Сливочное масло 82,5%'&&a.every(e=>e.u==='г')&&a.reduce((s,e)=>s+e.q,0)===340)return '1 пачка · 340 г'
+
  let q=a.reduce((s,e)=>s+e.q,0),u=a.find(e=>e.u)?.u,n=a[0].n
- if(!q)return n=='Листья салата'?'несколько шт.':n=='Подсолнечное масло'?'для жарки':'по вкусу'
- if(total&&n=='Соль'&&a.length>1)return 'по вкусу'
+ if(!q&&a.every(e=>!e.u&&e.id.startsWith('custom-')))return 'по вкусу'
+ if(!q)return n=='Листья салата'?'несколько листьев':n=='Подсолнечное масло'?'для жарки':'по вкусу'
+ if(total&&n=='Соль'&&a.every(e=>!e.q))return 'по вкусу'
  if(total&&['шт.','пучка'].includes(u))q=Math.ceil(q)
  if(u=='пучка'&&q==1)u='пучок'
  if(u=='г'&&q>=1000){q/=1000;u='кг'}
@@ -132,7 +239,7 @@ function amount(a,total){
 const expanded=new Set()
 function usage(a,i){
  const n=a[0].n, ids=[...new Set(a.map(e=>e.r))], open=expanded.has(n)
- const label=ids.length===1?recipes[ids[0]]:'В '+ids.length+' рецептах'
+ const label=ids.includes(free)&&ids.length>1?'Где используется':ids.length===1?recipes[ids[0]]:'В '+ids.length+' рецептах'
  const lines=ids.map(r=>{
   const parts=a.filter(e=>e.r===r)
   const detail=parts.length>1?parts.map(e=>(e.note||'основа')+' — '+amount([e],false)).join(', '):parts[0].note
@@ -150,14 +257,14 @@ function render(){
  rows=[]
  ;(state.by?recipes:groups).forEach((title,g)=>{
  let sets=state.by?live.filter(e=>e.r==g).map(e=>[e]):names.filter(n=>goods[n]==g).map(n=>live.filter(e=>e.n==n))
- let visible=sets.filter(a=>(!state.hide||!a.every(done))&&norm(title+' '+a[0].n+' '+a.map(e=>recipes[e.r]).join(' ')).includes(search))
+ let visible=sets.filter(a=>(editing||!state.hide||!a.every(done))&&norm(title+' '+a[0].n+' '+a.map(e=>recipes[e.r]).join(' ')).includes(search))
  if(!visible.length)return
  let id=Number(state.by)+'_'+g,open=search?!fold['s'+id]:!fold[id]
  html+='<section><button class="heading" data-fold="'+(search?'s':'')+id+'" aria-expanded="'+open+'">'+title+'<small>'+sets.filter(a=>a.every(done)).length+' / '+sets.length+'</small>'+icon('down')+'</button>'
  if(open)for(let a of visible){
  let i=rows.push(a)-1,e=a[0],yes=a.every(done),part=!yes&&a.some(done),note=state.by?e.note:part?'Осталось купить '+amount(a.filter(x=>!done(x)),true):a.length==1?e.note:''
  if(!state.by)html+='<div class="item">'
- html+='<div class="row '+(yes?'yes':part?'part':'')+'"><button role="checkbox" aria-checked="'+(part?'mixed':yes)+'" class="check" data-mark="'+i+'"><span class="box">'+(yes?icon('tick'):part?icon('minus'):'')+'</span><span class="name">'+e.n+(note?'<small>'+note+'</small>':'')+'</span><span class="qty">'+amount(a,!state.by)+'</span></button><button class="del" aria-label="Удалить '+e.n+'" title="'+(state.by?'Убрать из рецепта':'Убрать из всех рецептов')+'" data-del="'+i+'">'+icon('trash')+'</button></div>'
+ html+='<div class="row '+(yes?'yes':part?'part':'')+'"><button '+(editing?'data-edit="1" aria-label="Изменить '+e.n+'"':'role="checkbox" aria-checked="'+(part?'mixed':yes)+'"')+' class="check" data-mark="'+i+'"><span class="box">'+(editing?icon('pen'):yes?icon('tick'):part?icon('minus'):'')+'</span><span class="name">'+e.n+(note?'<small>'+note+'</small>':'')+'</span><span class="qty">'+amount(a,!state.by)+'</span></button><button class="del" aria-label="Удалить '+e.n+'" title="'+(state.by?'Убрать из рецепта':'Убрать из всех рецептов')+'" data-del="'+i+'">'+icon('trash')+'</button></div>'
  if(!state.by)html+=usage(a,i)+'</div>'
  }
  html+='</section>'
@@ -179,6 +286,7 @@ $('list').onclick=ev=>{
  const {fold:f,mark:m,del:d}=b.dataset
  if(f){fold[f]=!fold[f];render();document.querySelector('[data-fold="'+f+'"]').focus({preventScroll:true});return}
  const a=rows[m??d]
+ if(m!=null&&editing){editor(a);return}
  if(d!=null){
  clearToast();last=a
  a.forEach(e=>state.gone[e.id]=true)
