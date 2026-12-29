@@ -16,6 +16,23 @@ button:hover{background:#dededc}.tools{margin:12px 0}.search{background:#fff;bor
 .row{border-color:#efefed}.check{letter-spacing:-.02em;min-height:59px}.check:hover{background:#f8f8f7}.box{border-radius:50%;border:1.5px solid #bbbbb9;width:24px;height:24px}.del{color:#8e8e8b}.del svg{width:17px}.yes .name,.yes .qty{color:#91918d}#toast{background:#212120}#toast button{color:#ffb19b}
 @media(max-width:600px){main{margin:0;padding:24px 14px 50px}.meta{font-size:11px}#art{width:clamp(148px,47vw,198px)}h1{font-size:clamp(36px,11.6vw,54px);margin-top:11px}.track{margin-bottom:7px}nav button{min-height:49px}.tools{margin:10px 0;gap:12px}.heading{font-size:17px;padding:13px 6px;min-height:56px}.row{margin-left:2px}.check{gap:10px;min-height:56px}.search input{height:40px}.name{overflow-wrap:anywhere}.qty{max-width:32%}.box{width:22px;height:22px}#hide{letter-spacing:-.02em}}
 @media(max-width:360px){nav svg{display:none}.tools{gap:7px}#hide{font-size:12px}.heading{font-size:16px}}
+
+.item{border-bottom:1px solid #efefed;margin:0 6px}
+.item:last-child,.item .row{border:0}
+.item .row{margin:0}
+.item .check{min-height:44px;padding-bottom:3px}
+.item .del{align-self:flex-start;margin-top:3px}
+.usage{margin:-1px 5px 5px 46px}
+.where{min-height:36px;font-size:14px;letter-spacing:-.02em;color:#636360;padding:0 8px;gap:6px;margin-left:-8px;text-align:left;justify-content:flex-start}
+.where svg{width:15px;height:15px}
+.where[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.where[aria-expanded=true]{color:#1c1c1b}
+.usage ul{list-style:none;background:#f5f5f4;border-radius:15px;padding:4px 13px;margin:3px 0 14px}
+.usage li{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.3;padding:11px 0}
+.usage li+li{border-top:1px solid #e3e3e1}
+.usage small{display:block;color:#686865;font-size:13px;margin-top:4px}
+.usage b{font-weight:500;flex-shrink:0;max-width:38%;text-align:right}
+@media(max-width:600px){.item{margin:0 2px}.usage{margin-left:36px;margin-right:0}.usage ul{margin-left:-32px}.where{min-height:38px}}
 </style>
 <main><header>
 
@@ -112,6 +129,18 @@ function amount(a,total){
  if(u=='г'&&q>=1000){q/=1000;u='кг'}
  return q.toLocaleString('ru')+' '+u+(total&&n=='Подсолнечное масло'&&a.some(e=>!e.q)?' + для жарки':'')
 }
+const expanded=new Set()
+function usage(a,i){
+ const n=a[0].n, ids=[...new Set(a.map(e=>e.r))], open=expanded.has(n)
+ const label=ids.length===1?recipes[ids[0]]:'В '+ids.length+' рецептах'
+ const lines=ids.map(r=>{
+  const parts=a.filter(e=>e.r===r)
+  const detail=parts.length>1?parts.map(e=>(e.note||'основа')+' — '+amount([e],false)).join(', '):parts[0].note
+  return '<li><span>'+recipes[r]+(detail?'<small>'+detail+'</small>':'')+'</span><b>'+amount(parts,false)+'</b></li>'
+ }).join('')
+ return '<div class="usage"><button class="where" data-where="'+i+'" aria-label="Где используется '+n+' • '+label+'" aria-controls="uses-'+i+'" aria-expanded="'+open+'">'+icon('book')+'<span>'+label+'</span>'+icon('down')+'</button><ul id="uses-'+i+'" '+(open?'':'hidden')+'>'+lines+'</ul></div>'
+}
+
 function render(){
  let live=entries.filter(active),names=Object.keys(goods).filter(n=>live.some(e=>e.n==n)),total=names.length,bought=names.filter(n=>live.filter(e=>e.n==n).every(done)).length
  $('count').textContent='Куплено '+bought+' из '+total
@@ -127,7 +156,9 @@ function render(){
  html+='<section><button class="heading" data-fold="'+(search?'s':'')+id+'" aria-expanded="'+open+'">'+title+'<small>'+sets.filter(a=>a.every(done)).length+' / '+sets.length+'</small>'+icon('down')+'</button>'
  if(open)for(let a of visible){
  let i=rows.push(a)-1,e=a[0],yes=a.every(done),part=!yes&&a.some(done),note=state.by?e.note:part?'Осталось купить '+amount(a.filter(x=>!done(x)),true):a.length==1?e.note:''
+ if(!state.by)html+='<div class="item">'
  html+='<div class="row '+(yes?'yes':part?'part':'')+'"><button role="checkbox" aria-checked="'+(part?'mixed':yes)+'" class="check" data-mark="'+i+'"><span class="box">'+(yes?icon('tick'):part?icon('minus'):'')+'</span><span class="name">'+e.n+(note?'<small>'+note+'</small>':'')+'</span><span class="qty">'+amount(a,!state.by)+'</span></button><button class="del" aria-label="Удалить '+e.n+'" title="'+(state.by?'Убрать из рецепта':'Убрать из всех рецептов')+'" data-del="'+i+'">'+icon('trash')+'</button></div>'
+ if(!state.by)html+=usage(a,i)+'</div>'
  }
  html+='</section>'
  })
@@ -138,6 +169,13 @@ function render(){
 function clearToast(){clearTimeout(timer);$('toast').hidden=true}
 $('list').onclick=ev=>{
  const b=ev.target.closest('button');if(!b)return
+ if(b.dataset.where!=null){
+  const n=rows[b.dataset.where][0].n, open=!expanded.has(n)
+  if(open)expanded.add(n);else expanded.delete(n)
+  b.setAttribute('aria-expanded',open)
+  b.nextElementSibling.hidden=!open
+  return
+ }
  const {fold:f,mark:m,del:d}=b.dataset
  if(f){fold[f]=!fold[f];render();document.querySelector('[data-fold="'+f+'"]').focus({preventScroll:true});return}
  const a=rows[m??d]
