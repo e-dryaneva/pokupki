@@ -1,0 +1,169 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Список покупок</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Покупки"><meta name="theme-color" content="#f5f5f4">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#212939;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f6f8ff;background-image:linear-gradient(90deg,#547fe40b 50%,transparent 50%),linear-gradient(#547fe40b 50%,transparent 50%);background-size:38px 38px;--blue:#284dbb}main{max-width:800px;margin:36px auto 80px;background:white;border-radius:26px;padding:34px 42px;box-shadow:0 6px 35px #233a7910}header{position:relative;color:var(--blue)}h1{font: bold clamp(32px,5vw,54px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:10px 0 24px}#art{position:absolute;width:30%;right:0;top:-16px;max-height:160px}button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 10px;border-radius:10px}button:hover{background:#edf2ff}svg{width:20px;height:20px;flex-shrink:0}header div,.flex,nav,.row,.check{display:flex;align-items:center;gap:10px}.meta{font-weight:550;font-size:15px}.progress{width:64%;font-size:14px;justify-content:space-between;font-weight:600}.track{height:8px;background:#e8edfb;border-radius:9px;margin:10px 0 28px;width:64%}#fill{height:100%;border-radius:9px;background:var(--blue);transition:width .2s}nav{background:#f0f2f7;border-radius:14px;padding:4px;gap:3px}nav button{flex:1;font-weight:600;color:#586174}nav [aria-pressed=true]{color:white;background:var(--blue);box-shadow:0 2px 6px #163a9222}.tools{margin:20px 0 22px;gap:16px}.search{border:1px solid #dfe3eb;border-radius:12px;padding:0 12px;color:#778196;flex:1;min-width:0}input{width:100%;min-width:0;height:44px;background:none;border:0;outline:none;color:#222}input::placeholder{color:#747e91}.search:focus-within{border-color:var(--blue)}#hide{font-size:14px;padding:0;white-space:nowrap}#hide:hover{background:none}i{width:35px;height:21px;border-radius:24px;background:#d6dbe6;padding:3px}i:after{content:'';display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #0002}[aria-pressed=true] i{background:var(--blue)}[aria-pressed=true] i:after{margin-left:auto}.heading{width:100%;background:#eef3ff;color:#203e93;font-weight:650;text-align:left;justify-content:start;padding:12px 15px;min-height:52px;font-size:18px;gap:12px}.heading small{margin-left:auto;font:500 14px Arial;white-space:nowrap}.heading[aria-expanded=true] svg{transform:rotate(180deg)}section{margin-bottom:16px}.row{margin:0 6px;gap:3px;border-bottom:1px solid #eaeef4}.row:last-child{border:0}.check{flex:1;min-width:0;justify-content:start;text-align:left;min-height:55px;padding:9px 8px;gap:14px;line-height:1.35}.check:hover{background:#f8faff}.box{border:1.6px solid #b2bccc;border-radius:7px;display:grid;place-items:center;width:23px;height:23px;flex-shrink:0;color:white}.box svg{width:17px}.yes .box,.part .box{background:var(--blue);border-color:var(--blue)}.yes .name{text-decoration:line-through;color:#808896}.qty{margin-left:auto;color:#535d70;font-size:15px;text-align:right;flex-shrink:0;max-width:38%}.del{color:#929bab;width:42px}.del svg{width:18px}.del:hover{background:#fff2ee;color:#c84331}.name small{display:block;color:#64718a;margin-top:3px;font-size:13px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:white;background:#202d4d;border-radius:15px;box-shadow:0 5px 25px #0002;padding:6px 12px 6px 18px;font-size:15px;max-width:94%;width:max-content;z-index:5}#toast button{color:#cadaff;font-weight:600}#toast button:hover{background:#ffffff18}[hidden]{display:none!important}footer{display:flex;justify-content:center;color:var(--blue)}p{text-align:center;padding:20px 0;color:#596781}#warn{color:#994001}dialog{border:none;border-radius:20px;width:min(94%,560px);color:inherit}dialog::backdrop{background:#15235166}dialog button{color:var(--blue)}h2{font-size:20px;margin:5px 0}.between{justify-content:space-between}dialog .row{padding:9px 0;font-size:15px}
+@media(max-width:700px){body{background:white}main{margin:0;padding:24px 15px;box-shadow:none}#art{width:29%;top:-5px}h1{font-size:clamp(25px,7.4vw,43px);margin:10px 0 18px}.meta{font-size:13px;gap:5px}.progress,.track{width:69%}.track{margin-bottom:22px}.tools{gap:10px;margin:14px 0}.search{padding:0 8px;gap:5px}#hide{font-size:13px;gap:6px}nav button{font-size:15px;padding:0 4px;gap:6px}.row{margin:0}.heading{font-size:16px;padding:10px;gap:7px}.check{gap:9px;padding:10px 4px}.qty{font-size:14px}.del{width:36px}.progress{font-size:13px}}
+body{background:#f5f5f4;color:#1c1c1b;--blue:#1c1c1b;letter-spacing:-.02em}
+main{background:none;max-width:740px;padding:0 20px 80px;margin:36px auto;box-shadow:none}
+header{text-align:center;display:flex;flex-direction:column;align-items:center}
+.meta{justify-content:center;text-transform:uppercase;letter-spacing:.085em;font:550 12px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.08em}
+h1{font:400 clamp(42px,8vw,68px)/1 'Times New Roman',serif;letter-spacing:-.065em;margin:14px 0 0}
+#art{position:static;width:244px;height:auto;max-height:none;display:block;margin:0 auto 6px}
+.progress,.track{width:100%}.progress{font-size:14px;font-weight:500;letter-spacing:-.015em;font-variant-numeric:tabular-nums}.track{height:5px;margin:10px 0 12px;background:#dfdfdd}#fill{background:#ff6848}
+.bar{position:sticky;top:0;z-index:3;padding:10px 0 2px;background:#f5f5f4ec;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav{padding:0;background:none;gap:7px}nav button{background:#e5e5e4;color:#252525;border-radius:17px;min-height:54px;font-weight:500;letter-spacing:-.02em}nav [aria-pressed=true]{box-shadow:none}
+button:hover{background:#dededc}.tools{margin:12px 0}.search{background:#fff;border:1px solid transparent;color:#656562;border-radius:16px}input::placeholder,.qty,.name small,.heading small{color:#696967}i{background:#cececb}section{border-radius:23px;background:#fff;overflow:hidden;padding:0 9px;margin-bottom:12px}
+.heading,.heading:hover{color:#171717;background:none;letter-spacing:-.035em;font-weight:600;min-height:62px;padding:16px 12px;font-size:20px}.heading small{letter-spacing:0;font-size:14px}.heading svg{width:17px}.heading[aria-expanded=true]{border-bottom:1px solid #ececea;border-radius:0}
+.row{border-color:#efefed}.check{letter-spacing:-.02em;min-height:59px}.check:hover{background:#f8f8f7}.box{border-radius:50%;border:1.5px solid #bbbbb9;width:24px;height:24px}.del{color:#8e8e8b}.del svg{width:17px}.yes .name,.yes .qty{color:#91918d}#toast{background:#212120}#toast button{color:#ffb19b}
+@media(max-width:600px){main{margin:0;padding:24px 14px 50px}.meta{font-size:11px}#art{width:clamp(148px,47vw,198px)}h1{font-size:clamp(36px,11.6vw,54px);margin-top:11px}.track{margin-bottom:7px}nav button{min-height:49px}.tools{margin:10px 0;gap:12px}.heading{font-size:17px;padding:13px 6px;min-height:56px}.row{margin-left:2px}.check{gap:10px;min-height:56px}.search input{height:40px}.name{overflow-wrap:anywhere}.qty{max-width:32%}.box{width:22px;height:22px}#hide{letter-spacing:-.02em}}
+@media(max-width:360px){nav svg{display:none}.tools{gap:7px}#hide{font-size:12px}.heading{font-size:16px}}
+</style>
+<main><header>
+
+<div class="meta">Праздничный стол · 7 человек</div><h1>Список покупок</h1><svg id="art" viewBox="0 0 400 330" aria-hidden="true">
+<defs>
+<linearGradient id="glass" x2=".95" y2=".3"><stop stop-color="#fff"/><stop offset=".18" stop-color="#dfd7d2"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#eccac6"/></linearGradient>
+<linearGradient id="wall" x1="0" y1=".9" x2="1" y2=".1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".28" stop-color="#fff4ee" stop-opacity=".56"/><stop offset=".63" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<radialGradient id="peach" cx=".28" cy=".12" r=".92"><stop stop-color="#ffe4ab"/><stop offset=".28" stop-color="#ff9c2f"/><stop offset=".55" stop-color="#ff5742"/><stop offset=".8" stop-color="#ed3249"/><stop offset="1" stop-color="#ffa397"/></radialGradient>
+<radialGradient id="red" cx=".82" cy=".22" r=".9"><stop stop-color="#ffb02c"/><stop offset=".52" stop-color="#ff5341"/><stop offset=".8" stop-color="#fa3856"/><stop offset="1" stop-color="#ffada7"/></radialGradient>
+<filter id="f"><feGaussianBlur stdDeviation="9"/></filter><filter id="s"><feGaussianBlur stdDeviation="2.8"/></filter>
+<clipPath id="clip"><path d="M37 196Q40 253 80 285Q136 332 231 291L323 243Q360 221 370 143Q363 172 295 198Q120 277 37 196"/></clipPath>
+<g id="fruits">
+<path fill="url(#peach)" d="M181 164C178 104 232 84 257 98C305 73 343 122 326 171C318 213 251 246 213 215Q182 201 181 164"/>
+<path d="M191 158Q235 156 255 118Q275 88 300 106" stroke="#ffecd1" fill="none" stroke-width="6" filter="url(#s)" opacity=".74"/>
+<ellipse cx="273" cy="127" rx="4" ry="5" fill="#fff" filter="url(#s)"/>
+<path fill="url(#red)" d="M82 220C77 159 154 126 197 164C252 179 252 265 184 286C128 304 78 271 82 220"/>
+<path d="M91 202Q133 155 201 167" stroke="#fff1df" stroke-width="8" opacity=".58" filter="url(#s)" fill="none"/>
+</g></defs>
+<ellipse cx="198" cy="280" rx="126" ry="18" fill="#ba8979" opacity=".2" filter="url(#f)"/>
+<path d="M80 130L125 36Q135 16 153 23L284 88M143 24L142 105" stroke="#e5dfdb" stroke-width="10" fill="none"/>
+<path d="M37 197Q9 153 66 124L169 77Q270 33 348 87Q395 120 361 174L211 268L92 262Z" fill="url(#glass)" stroke="#fff" stroke-width="3"/>
+<use href="#fruits"/>
+<g clip-path="url(#clip)"><rect width="400" height="330" fill="#e9dad6"/><use href="#fruits" filter="url(#f)"/><rect width="400" height="330" fill="url(#wall)"/></g>
+<path d="M33 176C45 236 151 253 243 214L330 175Q377 154 370 117" stroke="url(#wall)" stroke-width="23" fill="none"/>
+<path d="M32 170C62 233 153 235 241 201L330 163Q367 146 369 119" stroke="#fff" opacity=".8" stroke-width="3" fill="none" filter="url(#s)"/>
+<path d="M143 23L306 96Q318 102 312 116L258 227M313 109L319 192" fill="none" stroke="url(#glass)" stroke-width="11" stroke-linecap="round" opacity=".92"/>
+</svg>
+
+<div class="progress"><span id="count"></span><span id="percent"></span></div><div class="track"><div id="fill"></div></div></header>
+<div class="bar"><nav><button id="all">Общий список</button><button id="by">По рецептам</button></nav>
+<div class="flex tools"><label class="flex search"><input id="query" type="search" placeholder="Поиск" aria-label="Поиск продуктов и блюд"></label><button id="hide"><i></i>Скрыть купленное</button></div>
+</div><div id="warn" hidden>Браузер не разрешает сохранять отметки. Они останутся до перезагрузки.</div>
+<div id="list"></div><footer><button id="removed"></button></footer>
+<div id="toast" class="flex" hidden role="status"><span id="msg"></span><button id="undo">Отменить</button></div>
+<dialog id="bin"><div class="flex between"><h2>Удалённые продукты</h2><button id="closeBin">Закрыть</button></div><div id="deleted"></div></dialog></main>
+<script>
+const groups=['Овощи, фрукты и зелень','Мясо и рыба','Молочные продукты и яйца','Хлеб и выпечка','Консервы и готовые закуски','Соусы, масло и специи','Для подачи']
+const goods={}
+;[
+'Картофель|Морковь|Свежие огурцы|Помидоры|Помидоры черри|Болгарский перец|Шампиньоны|Шампиньоны крупные|Салат айсберг|Листья салата|Репчатый лук|Красный лук|Чеснок|Зелёный лук|Укроп|Базилик|Тимьян|Лимон|Мандарин',
+'Куриное филе|Докторская колбаса|Ветчина|Слабосолёная форель или сёмга|Котлеты из ВкусВилла',
+'Куриные яйца|Сливочное масло 82,5%|Молоко|Твёрдый сыр|Пармезан|Фета|Творожный сыр|Сметана',
+'Багет|Бородинский хлеб|Белый хлеб|Чиабатта|Крекеры',
+'Маринованные огурцы|Зелёный горошек|Маслины без косточек|Шпроты|Вяленые томаты|Баклажаны из ВкусВилла',
+'Майонез|Горчица|Зернистая горчица|Оливковое масло|Подсолнечное масло|Соль|Чёрный перец|Орегано|Уксус 9%|Сахар|Мёд|Паприка|Копчёная паприка',
+'Форма для льда|Кондитерский мешок'
+].forEach((line,g)=>line.split('|').forEach(n=>goods[n]=g))
+const recipes=[], entries=[]
+function dish(title,data){
+ const r=recipes.push(title)-1
+ data.split('|').forEach((v,i)=>{
+ let [n,amount='',note='']=v.split(':')
+ if(!(n in goods))throw Error(n)
+ const [q,u='']=amount.split(' ')
+ entries.push({r,n,q:+q,u,note,id:r+'-'+i})
+ })
+}
+dish('Оливье','Куриное филе:200 г|Докторская колбаса:200 г|Картофель:450 г:около 3 шт.|Морковь:2 шт.|Куриные яйца:4 шт.|Маринованные огурцы:3 шт.|Свежие огурцы:150 г:1 шт.|Зелёный горошек:1 банка|Майонез:150 г|Зелёный лук:0.5 пучка|Соль|Чёрный перец')
+dish('Цезарь с курицей','Куриное филе:400 г|Салат айсберг:1 кочан|Помидоры черри:250 г|Пармезан:70 г|Куриные яйца:3 шт.|Белый хлеб:150 г:для сухариков|Чеснок:2 зубч.|Оливковое масло:30 мл|Майонез:100 г:для соуса|Горчица:1.5 ч.л.:для соуса|Лимон:0.5 шт.:1 ст. л. сока для соуса|Чеснок:1 зубч.:для соуса|Пармезан:30 г:для соуса|Чёрный перец::для соуса')
+dish('Гнездо глухаря','Куриное филе:350 г:около 250 г после варки|Ветчина:200 г|Шампиньоны:200 г|Картофель:400 г|Куриные яйца:4 шт.|Твёрдый сыр:100 г|Репчатый лук:1 шт.|Чеснок:2 зубч.|Подсолнечное масло::для жарки|Майонез:120 г|Листья салата::несколько листьев|Укроп:0.5 пучка|Соль|Чёрный перец')
+dish('Греческий салат','Помидоры:400 г|Свежие огурцы:300 г|Болгарский перец:1 шт.|Красный лук:0.5 шт.|Фета:200 г|Маслины без косточек:1 банка|Оливковое масло:45 мл|Лимон:0.5 шт.|Орегано|Соль|Чёрный перец')
+dish('Картофельное пюре','Картофель:1500 г|Сливочное масло 82,5%:100 г|Молоко:250 мл|Соль')
+dish('Котлеты','Котлеты из ВкусВилла:1100 г:10–12 шт.')
+dish('Бутерброды с красной рыбой','Слабосолёная форель или сёмга:250 г|Творожный сыр:200 г|Багет:1 шт.|Свежие огурцы:150 г:1 шт.|Укроп:0.5 пучка|Лимон:0.5 шт.')
+dish('Фаршированные шампиньоны','Шампиньоны крупные:14 шт.|Репчатый лук:0.25 шт.:примерно 35 г|Твёрдый сыр:110 г|Сметана:65 г|Подсолнечное масло:55 мл|Соль|Чёрный перец')
+dish('Бутерброды со шпротами','Шпроты:2 банки:по 160 г|Бородинский хлеб:1 буханка|Куриные яйца:3 шт.|Майонез:60 г|Чеснок:2 зубч.|Укроп:0.25 пучка:несколько веточек|Красный лук:1 шт.:для маринования|Уксус 9%:2 ст.л.|Сахар:1 ч.л.|Соль:0.5 ч.л.:для маринада')
+const base='Сливочное масло 82,5%:50 г|'
+dish('Томатное масло',base+'Вяленые томаты:15 г|Паприка:0.5 ч.л.|Соль::щепотка')
+dish('Масло с базиликом и лимоном',base+'Базилик:10 г|Лимон:0.5 шт.:½ ч. л. цедры|Соль::щепотка')
+dish('Мандариновое масло',base+'Мандарин:1 шт.:1 ч. л. цедры|Мёд:1 ч.л.|Тимьян:2 веточки')
+dish('Копчёно-горчичное масло',base+'Зернистая горчица:1 ч.л.|Копчёная паприка:0.25 ч.л.')
+dish('Подача масла','Крекеры:180 г|Форма для льда:1 шт.:с крупными кубиками|Кондитерский мешок:1 шт.:по желанию')
+dish('Хлебная корзинка','Чиабатта:1 шт.|Багет:1 шт.')
+dish('Баклажаны','Баклажаны из ВкусВилла:400 г')
+
+</script><script>
+const $=id=>document.getElementById(id)
+const paths={trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',down:'M6 9l6 6 6-6',tick:'M4 12l5 5L20 6',minus:'M5 12h14',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+$('all').insertAdjacentHTML('afterbegin',icon('list'))
+$('by').insertAdjacentHTML('afterbegin',icon('book'))
+document.querySelector('.search').insertAdjacentHTML('afterbegin',icon('search'))
+let state={by:false,hide:false,done:{},gone:{}},fold={},rows=[],timer,last=[]
+const key='seven-table-v1'
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{$('warn').hidden=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warn').hidden=false}render()}
+const active=e=>!state.gone[e.id],done=e=>!!state.done[e.id],norm=s=>s.toLowerCase().replaceAll('ё','е')
+function amount(a,total){
+ let q=a.reduce((s,e)=>s+e.q,0),u=a.find(e=>e.u)?.u,n=a[0].n
+ if(!q)return n=='Листья салата'?'несколько шт.':n=='Подсолнечное масло'?'для жарки':'по вкусу'
+ if(total&&n=='Соль'&&a.length>1)return 'по вкусу'
+ if(total&&['шт.','пучка'].includes(u))q=Math.ceil(q)
+ if(u=='пучка'&&q==1)u='пучок'
+ if(u=='г'&&q>=1000){q/=1000;u='кг'}
+ return q.toLocaleString('ru')+' '+u+(total&&n=='Подсолнечное масло'&&a.some(e=>!e.q)?' + для жарки':'')
+}
+function render(){
+ let live=entries.filter(active),names=Object.keys(goods).filter(n=>live.some(e=>e.n==n)),total=names.length,bought=names.filter(n=>live.filter(e=>e.n==n).every(done)).length
+ $('count').textContent='Куплено '+bought+' из '+total
+ $('fill').style.width=$('percent').textContent=(total?Math.round(bought/total*100):0)+'%'
+ for(let k of ['all','by','hide'])$(k).setAttribute('aria-pressed',k=='all'?!state.by:state[k])
+ let search=norm($('query').value.trim()),html=''
+ rows=[]
+ ;(state.by?recipes:groups).forEach((title,g)=>{
+ let sets=state.by?live.filter(e=>e.r==g).map(e=>[e]):names.filter(n=>goods[n]==g).map(n=>live.filter(e=>e.n==n))
+ let visible=sets.filter(a=>(!state.hide||!a.every(done))&&norm(title+' '+a[0].n+' '+a.map(e=>recipes[e.r]).join(' ')).includes(search))
+ if(!visible.length)return
+ let id=Number(state.by)+'_'+g,open=search?!fold['s'+id]:!fold[id]
+ html+='<section><button class="heading" data-fold="'+(search?'s':'')+id+'" aria-expanded="'+open+'">'+title+'<small>'+sets.filter(a=>a.every(done)).length+' / '+sets.length+'</small>'+icon('down')+'</button>'
+ if(open)for(let a of visible){
+ let i=rows.push(a)-1,e=a[0],yes=a.every(done),part=!yes&&a.some(done),note=state.by?e.note:part?'Осталось купить '+amount(a.filter(x=>!done(x)),true):a.length==1?e.note:''
+ html+='<div class="row '+(yes?'yes':part?'part':'')+'"><button role="checkbox" aria-checked="'+(part?'mixed':yes)+'" class="check" data-mark="'+i+'"><span class="box">'+(yes?icon('tick'):part?icon('minus'):'')+'</span><span class="name">'+e.n+(note?'<small>'+note+'</small>':'')+'</span><span class="qty">'+amount(a,!state.by)+'</span></button><button class="del" aria-label="Удалить '+e.n+'" title="'+(state.by?'Убрать из рецепта':'Убрать из всех рецептов')+'" data-del="'+i+'">'+icon('trash')+'</button></div>'
+ }
+ html+='</section>'
+ })
+ $('list').innerHTML=html||'<p>'+(!total?'Список пуст':search?'Ничего не найдено': 'Всё куплено!')+'</p>'
+ $('removed').hidden=live.length==entries.length
+ $('removed').textContent='Удалённые продукты ('+(entries.length-live.length)+')'
+}
+function clearToast(){clearTimeout(timer);$('toast').hidden=true}
+$('list').onclick=ev=>{
+ const b=ev.target.closest('button');if(!b)return
+ const {fold:f,mark:m,del:d}=b.dataset
+ if(f){fold[f]=!fold[f];render();document.querySelector('[data-fold="'+f+'"]').focus({preventScroll:true});return}
+ const a=rows[m??d]
+ if(d!=null){
+ clearToast();last=a
+ a.forEach(e=>state.gone[e.id]=true)
+ $('msg').textContent=a[0].n+(a.length>1?' убрано из всех рецептов':' — удалено')
+ $('toast').hidden=false;timer=setTimeout(clearToast,6000)
+ }else{const v=!a.every(done);a.forEach(e=>state.done[e.id]=v)}
+ save()
+ if(m!=null&&!state.hide)document.querySelector('[data-mark="'+m+'"]')?.focus({preventScroll:true})
+}
+$('undo').onclick=()=>{last.forEach(e=>delete state.gone[e.id]);clearToast();save()}
+function bin(){
+ let removed=entries.filter(e=>!active(e))
+ if(!removed.length){$('bin').close();return}
+ $('deleted').innerHTML=removed.map(e=>'<div class="row between"><span>'+e.n+'<br><small>'+recipes[e.r]+'</small></span><button data-back="'+e.id+'">Вернуть</button></div>').join('')
+ if(!$('bin').open)$('bin').showModal()
+}
+$('removed').onclick=()=>{clearToast();bin()}
+$('deleted').onclick=ev=>{let id=ev.target.dataset.back;if(id){delete state.gone[id];save();bin()}}
+$('closeBin').onclick=()=>$('bin').close()
+$('query').oninput=render
+$('all').onclick=()=>{state.by=false;save()}
+$('by').onclick=()=>{state.by=true;save()}
+$('hide').onclick=()=>{state.hide=!state.hide;save()}
+render()
+
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{const info=document.createElement("p"); info.textContent="Доступно офлайн";document.querySelector("main").append(info)}).catch(()=>{})</script></html>
